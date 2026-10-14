@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 import asyncio
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, select
 from database import create_db_and_tables, engine
@@ -69,6 +70,11 @@ origins = [
     "https://autocare.devcodery.duckdns.org",
     "https://api-autocare.devcodery.duckdns.org",
 ]
+
+# Middleware para confiar en cabeceras de proxy inverso (Caddy / Nginx).
+# Permite que FastAPI y Uvicorn extraigan la IP pública real del cliente (X-Forwarded-For, X-Forwarded-Proto)
+# en lugar de ver únicamente la IP interna del intermediario (192.168.1.4).
+app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="*")
 
 app.add_middleware(
     CORSMiddleware,
