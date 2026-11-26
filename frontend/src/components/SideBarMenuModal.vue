@@ -4,35 +4,35 @@
     <aside :class="['brutalist-sidebar cell-shaded', { 'is-open': show }]">
         <div class="sidebar-header">
             <h2>MENÚ PRINCIPAL</h2>
-            <button @click="cerrar" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" @click="cerrar" class="close-btn" aria-label="Cerrar menú"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
         <nav class="sidebar-nav">
-            <button @click="navegarA('Home')" class="nav-item">
+            <button type="button" @click="navegarA('Home')" class="nav-item">
                 <i class="fa-solid fa-warehouse"></i> Mi Garaje
             </button>
-            <button @click="navegarA('MiCuenta')" class="nav-item">
+            <button type="button" @click="navegarA('MiCuenta')" class="nav-item">
                 <i class="fa-solid fa-circle-user"></i> Mi Cuenta
             </button>
-            <button v-if="authStore.user?.rol === 'admin'" @click="navegarA('GestionUsuarios')" class="nav-item">
+            <button type="button" v-if="authStore.user?.rol === 'admin'" @click="navegarA('GestionUsuarios')" class="nav-item">
                 <i class="fa-solid fa-users-gear"></i> Gestión de Usuarios
             </button>
-            <button v-if="authStore.user?.rol === 'admin'" @click="navegarA('RegistroUsuarios')" class="nav-item">
+            <button type="button" v-if="authStore.user?.rol === 'admin'" @click="navegarA('RegistroUsuarios')" class="nav-item">
                 <i class="fa-solid fa-user-plus"></i> Alta de Usuario
             </button>
-            <button @click="navegarA('ListaProductos')" class="nav-item">
+            <button type="button" @click="navegarA('ListaProductos')" class="nav-item">
                 <i class="fa-solid fa-box-open"></i> Catálogo de Productos
             </button>
-            <button @click="navegarA('HistorialServicios')" class="nav-item">
+            <button type="button" @click="navegarA('HistorialServicios')" class="nav-item">
                 <i class="fa-solid fa-wrench"></i> Historial de Servicios
             </button>
-            <button @click="navegarA('TiposServicio')" class="nav-item">
+            <button type="button" @click="navegarA('TiposServicio')" class="nav-item">
                 <i class="fa-solid fa-tags"></i> Tipos de Servicio
             </button>
         </nav>
 
         <div class="sidebar-footer">
-            <button @click="ejecutarLogout" class="nav-item logout-btn">
+            <button type="button" @click="ejecutarLogout" class="nav-item logout-btn">
                 <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
             </button>
         </div>
@@ -43,7 +43,7 @@
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
-const props = defineProps({
+defineProps({
     show: Boolean
 })
 
@@ -77,6 +77,7 @@ const ejecutarLogout = () => {
     left: 0;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     background: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(3px);
     z-index: 1000;
@@ -87,8 +88,11 @@ const ejecutarLogout = () => {
     position: fixed;
     top: 0;
     left: 0;
-    width: 320px;
+    width: min(320px, 86vw);
+    max-width: 100vw;
     height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
     background: #1a1a1a;
     border-right: 6px solid #ff00ff;
     z-index: 1001;
@@ -109,6 +113,7 @@ const ejecutarLogout = () => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0;
     padding: 20px;
     background: #ff00ff;
     border-bottom: 4px solid #000;
@@ -135,6 +140,10 @@ const ejecutarLogout = () => {
     padding: 20px;
     gap: 15px;
     flex-grow: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
 }
 
 .nav-item {
@@ -157,6 +166,7 @@ const ejecutarLogout = () => {
 .nav-item i {
     color: #00e5ff;
     font-size: 1.2rem;
+    flex-shrink: 0;
 }
 
 .nav-item:hover {
@@ -171,7 +181,9 @@ const ejecutarLogout = () => {
 }
 
 .sidebar-footer {
+    flex-shrink: 0;
     padding: 20px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
 .logout-btn {
@@ -188,5 +200,40 @@ const ejecutarLogout = () => {
 .logout-btn:hover {
     background: #cc0000;
     color: #fff;
+}
+
+@media (max-width: 480px) {
+    .sidebar-header {
+        padding: 14px 16px;
+    }
+
+    .sidebar-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .close-btn {
+        font-size: 1.65rem;
+        padding: 4px;
+    }
+
+    .sidebar-nav {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .nav-item {
+        padding: 10px 12px;
+        font-size: 0.88rem;
+        gap: 12px;
+    }
+
+    .nav-item i {
+        font-size: 1.05rem;
+    }
+
+    .sidebar-footer {
+        padding: 14px;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    }
 }
 </style>

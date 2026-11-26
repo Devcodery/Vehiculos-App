@@ -1,50 +1,48 @@
 <template>
-  <Transition name="modal-fade">
-    <div class="modal-overlay" @click.self="cerrar">
-      <div class="modal-content cell-shaded">
-        
-        <header class="modal-header">
-          <h2 class="modal-title"><i class="fa-solid fa-clipboard-check"></i> REGISTRAR TIPO SERVICIO</h2>
-          <button @click="cerrar" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
-        </header>
-        
-        <form @submit.prevent="saveService" class="comic-form">
-          <div class="form-grid">
-            
-            <div class="input-group">
-              <label for="nombre_tipo_servicio" class="label-form">Nombre del Servicio:</label>
-              <input id="nombre_tipo_servicio" v-model="serviceTypeForm.nombre" type="text" class="input-form" required placeholder="Ej: Cambio de Aceite">
-            </div>
-
-            <div class="input-group">
-              <label for="cada_cuantos_km_tipo_servicio" class="label-form">Cada cuantos kilometros:</label>
-              <input id="cada_cuantos_tipo_km_servicio" v-model="serviceTypeForm.cada_cuantos_Km" type="number" class="input-form" required min="0" placeholder="Ej: 10000">
-            </div>
-            
-            <div class="input-group">
-              <label for="cada_cuantos_meses_tipo_servicio" class="label-form">Cada cuantos meses:</label>
-              <input id="cada_cuantos_meses_tipo_servicio" v-model="serviceTypeForm.cada_cuantos_Meses" type="number" class="input-form" required min="0" placeholder="Ej: 12">
-            </div>
-
-            <div class="input-group" style="grid-column: 1 / -1;">
-              <label for="detalle_tipo_servicio" class="label-form">Detalles:</label>
-              <textarea id="detalle_tipo_servicio" v-model="serviceTypeForm.detalles " rows="3" class="input-form" placeholder="Describe los detalles del mantenimiento o reparación..."></textarea>
-            </div>
+  <div class="modal-overlay" @click.self="cerrar">
+    <div class="modal-content cell-shaded">
+      
+      <header class="modal-header">
+        <h2 class="modal-title"><i class="fa-solid fa-clipboard-check"></i> REGISTRAR TIPO SERVICIO</h2>
+        <button type="button" @click="cerrar" class="close-btn" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      
+      <form @submit.prevent="saveService" class="comic-form">
+        <div class="form-grid">
+          
+          <div class="input-group">
+            <label for="nombre_tipo_servicio" class="label-form">Nombre del Servicio:</label>
+            <input id="nombre_tipo_servicio" v-model="serviceTypeForm.nombre" type="text" class="input-form" required placeholder="Ej: Cambio de Aceite">
           </div>
 
-          <div class="modal-actions">
-            <button type="button" class="cancel-btn cell-shaded" @click="cerrar">
-              CANCELAR
-            </button>
-            <button type="submit" class="save-btn cell-shaded">
-              <i class="fa-solid fa-floppy-disk"></i> GUARDAR
-            </button>
+          <div class="input-group">
+            <label for="cada_cuantos_km_tipo_servicio" class="label-form">Cada cuantos kilometros:</label>
+            <input id="cada_cuantos_tipo_km_servicio" v-model="serviceTypeForm.cada_cuantos_Km" type="number" class="input-form" required min="0" placeholder="Ej: 10000">
           </div>
-        </form>
+          
+          <div class="input-group">
+            <label for="cada_cuantos_meses_tipo_servicio" class="label-form">Cada cuantos meses:</label>
+            <input id="cada_cuantos_meses_tipo_servicio" v-model="serviceTypeForm.cada_cuantos_Meses" type="number" class="input-form" required min="0" placeholder="Ej: 12">
+          </div>
 
-      </div>
+          <div class="input-group" style="grid-column: 1 / -1;">
+            <label for="detalle_tipo_servicio" class="label-form">Detalles:</label>
+            <textarea id="detalle_tipo_servicio" v-model="serviceTypeForm.detalles " rows="3" class="input-form" placeholder="Describe los detalles del mantenimiento o reparación..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn cell-shaded" @click="cerrar">
+            CANCELAR
+          </button>
+          <button type="submit" class="save-btn cell-shaded">
+            <i class="fa-solid fa-floppy-disk"></i> GUARDAR
+          </button>
+        </div>
+      </form>
+
     </div>
-  </Transition>
+  </div>
 </template>
 
 <script setup>
@@ -90,13 +88,32 @@ const saveService = async () => {
 
 <style scoped>
 .modal-overlay {
-  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-  background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
-  display: flex; justify-content: center; align-items: center; z-index: 1000;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: 12px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 .modal-content {
-  background: #111 !important; padding: 30px; width: 90%; max-width: 500px;
-  border: 4px solid #ff00ff !important; box-shadow: 12px 12px 0 #000, 0 0 30px rgba(255, 0, 255, 0.3) !important;
+  background: #111 !important;
+  padding: 30px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 92vh;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  border: 4px solid #ff00ff !important;
+  box-shadow: 12px 12px 0 #000, 0 0 30px rgba(255, 0, 255, 0.3) !important;
 }
 
 .modal-header {
@@ -149,13 +166,12 @@ const saveService = async () => {
 .cancel-btn { background: #ff3366; color: #fff; border: 3px solid #000; }
 .save-btn { background: var(--neon-pink); color: #000; border: 3px solid #000; }
 .cancel-btn:hover, .save-btn:hover { transform: translate(-3px, -3px); }
-.modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.3s ease, transform 0.3s ease; }
-.modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; transform: scale(0.95); }
 
 
 .input-group {
     display: grid;
-    margin: 0.5em;
+    margin: 0;
+    min-width: 0;
 }
 
 label, .label-form {
@@ -168,6 +184,9 @@ label, .label-form {
 }
 
 .input-form {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     padding: 10px 12px !important;
     background: #000 !important;
     color: #ffffff !important;
@@ -185,5 +204,50 @@ textarea.input-form {
     resize: vertical;
     box-sizing: border-box;
     font-family: 'Orbitron', sans-serif !important;
+}
+
+@media (max-width: 640px) {
+  .modal-content {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 6px 6px 0 #000, 0 0 20px rgba(255, 0, 255, 0.3) !important;
+  }
+
+  .modal-header {
+    padding-right: 36px;
+    margin-bottom: 18px;
+    justify-content: flex-start;
+    box-sizing: border-box;
+  }
+
+  .modal-title {
+    font-size: 1.45rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .input-form,
+  textarea.input-form {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-actions {
+    flex-direction: column-reverse;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .cancel-btn,
+  .save-btn {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
 }
 </style>

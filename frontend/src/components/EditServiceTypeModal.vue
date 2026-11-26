@@ -4,7 +4,7 @@
   <div v-if="show" class="brutalist-modal cell-shaded">
     <header class="modal-header">
       <h2 class="modal-title"><i class="fa-solid fa-pen-to-square"></i> VER / EDITAR TIPO SERVICIO</h2>
-      <button @click="cerrar" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+      <button type="button" @click="cerrar" class="close-btn" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
     </header>
 
     <main class="modal-body">
@@ -125,10 +125,12 @@ const eliminarTipo = async () => {
 <style scoped>
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
+  padding: 12px;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.8);
   backdrop-filter: blur(4px);
   z-index: 1100;
@@ -141,6 +143,11 @@ const eliminarTipo = async () => {
   transform: translate(-50%, -50%);
   width: 90%;
   max-width: 550px;
+  max-height: 92vh;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
   background: #111 !important;
   border: 4px solid #ff00ff !important;
   box-shadow: 12px 12px 0 #000, 0 0 30px rgba(255, 0, 255, 0.3) !important;
@@ -206,6 +213,7 @@ const eliminarTipo = async () => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .two-fields {
@@ -232,6 +240,7 @@ label, .input-group label {
   outline: none !important;
   transition: border-color 0.2s ease;
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
 }
 .brutalist-input:focus { border-color: #00e5ff !important; }
@@ -282,5 +291,61 @@ label, .input-group label {
 
 .brutalist-textarea {
   resize: vertical;
+}
+
+@media (max-width: 640px) {
+  .brutalist-modal {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 6px 6px 0 #000, 0 0 20px rgba(255, 0, 255, 0.3) !important;
+  }
+
+  .modal-header {
+    padding: 0 36px 0 0;
+    justify-content: flex-start;
+  }
+
+  .close-btn {
+    right: 0;
+  }
+
+  .modal-title {
+    font-size: 1.45rem;
+  }
+
+  .modal-body {
+    padding: 16px 0 0 0;
+  }
+
+  .modal-form {
+    gap: 14px;
+  }
+
+  .two-fields {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .brutalist-input,
+  .brutalist-textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .save-btn,
+  .delete-btn {
+    flex: none;
+    width: 100%;
+    min-height: 44px;
+    font-size: 1.3rem;
+    box-sizing: border-box;
+  }
 }
 </style>

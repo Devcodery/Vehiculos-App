@@ -19,7 +19,7 @@
           <p class="toast-message">{{ toast.message }}</p>
         </div>
 
-        <button @click="notificationStore.removeToast(toast.id)" class="toast-close-btn">
+        <button type="button" @click="notificationStore.removeToast(toast.id)" class="toast-close-btn" aria-label="Cerrar notificación">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -53,6 +53,7 @@ const getToastTitle = (type) => {
   gap: 15px;
   max-width: 380px;
   width: 90%;
+  box-sizing: border-box;
   pointer-events: none;
 }
 
@@ -61,6 +62,7 @@ const getToastTitle = (type) => {
   border-width: 3px;
   border-style: solid;
   padding: 15px 20px;
+  box-sizing: border-box;
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -118,10 +120,12 @@ const getToastTitle = (type) => {
 .toast-icon {
   font-size: 1.5rem;
   margin-top: 2px;
+  flex-shrink: 0;
 }
 
 .toast-content {
   flex-grow: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -139,6 +143,7 @@ const getToastTitle = (type) => {
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .toast-close-btn {
@@ -148,6 +153,8 @@ const getToastTitle = (type) => {
   font-size: 1.2rem;
   cursor: pointer;
   padding: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
   transition: color 0.15s;
   display: flex;
   align-items: center;
@@ -170,5 +177,33 @@ const getToastTitle = (type) => {
 }
 .toast-slide-leave-active {
   position: absolute;
+}
+
+@media (max-width: 640px) {
+  .toast-container {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    gap: 10px;
+  }
+
+  .toast-item {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .toast-icon {
+    font-size: 1.25rem;
+  }
+
+  .toast-title {
+    font-size: 1.15rem;
+  }
+
+  .toast-message {
+    font-size: 0.9rem;
+  }
 }
 </style>

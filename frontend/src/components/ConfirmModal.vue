@@ -6,7 +6,7 @@
           <i class="fa-solid fa-triangle-exclamation modal-icon"></i>
           {{ titulo || '¿CONFIRMAR ACCIÓN?' }}
         </h2>
-        <button @click="cerrar" class="close-btn" aria-label="Cerrar">
+        <button type="button" @click="cerrar" class="close-btn" aria-label="Cerrar">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </header>
@@ -37,11 +37,11 @@
       </div>
 
       <div class="modal-actions">
-        <button @click="cerrar" class="btn-cancel cell-shaded" :disabled="loading">
+        <button type="button" @click="cerrar" class="btn-cancel cell-shaded" :disabled="loading">
           <i class="fa-solid fa-xmark"></i> CANCELAR
         </button>
 
-        <button @click="confirmar" class="btn-confirm cell-shaded" :disabled="loading">
+        <button type="button" @click="confirmar" class="btn-confirm cell-shaded" :disabled="loading">
           <i class="fa-solid" :class="loading ? 'fa-spinner fa-spin' : 'fa-trash-can'"></i>
           {{ loading ? 'ELIMINANDO...' : (textoConfirmar || 'ELIMINAR') }}
         </button>
@@ -78,10 +78,12 @@ const confirmar = () => {
 <style scoped>
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
+  padding: 12px;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(5px);
   display: flex;
@@ -101,6 +103,11 @@ const confirmar = () => {
   padding: 30px;
   width: 90%;
   max-width: 450px;
+  max-height: 92vh;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -150,6 +157,7 @@ const confirmar = () => {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  min-width: 0;
 }
 
 .car-badge-preview {
@@ -162,6 +170,8 @@ const confirmar = () => {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .car-name {
@@ -197,6 +207,8 @@ const confirmar = () => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .user-name {
@@ -233,6 +245,7 @@ const confirmar = () => {
   font-size: 1.05rem;
   margin: 0;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .warning-box {
@@ -246,6 +259,7 @@ const confirmar = () => {
   font-family: 'Orbitron', sans-serif;
   font-size: 0.85rem;
   font-weight: bold;
+  overflow-wrap: anywhere;
 }
 
 .modal-actions {
@@ -290,5 +304,50 @@ const confirmar = () => {
 .btn-confirm:disabled, .btn-cancel:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .modal-content {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    gap: 16px;
+    box-shadow: 6px 6px 0 #000, 0 0 20px rgba(255, 51, 102, 0.4) !important;
+  }
+
+  .modal-header {
+    padding-right: 36px;
+    justify-content: flex-start;
+    box-sizing: border-box;
+  }
+
+  .close-btn {
+    position: absolute;
+    right: 0;
+  }
+
+  .modal-title {
+    font-size: 1.45rem;
+  }
+
+  .modal-icon {
+    font-size: 1.45rem;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-actions {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .btn-cancel,
+  .btn-confirm {
+    flex: none;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
 }
 </style>

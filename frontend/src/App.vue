@@ -3,7 +3,7 @@
     
     <header class="top-nav cell-shaded">
       <div class="nav-left">
-        <button @click="showMenuModal = true" class="hamburger-btn">
+        <button type="button" @click="showMenuModal = true" class="hamburger-btn" aria-label="Abrir menú">
           <i class="fa-solid fa-bars menu-icon"></i>
         </button>
       </div>
@@ -11,7 +11,7 @@
         <h1 class="brand-title">AutoCare</h1>
       </div>
       <div class="nav-right">
-        <button @click="handleLogout" class="logout-btn cell-shaded">
+        <button type="button" @click="handleLogout" class="logout-btn cell-shaded">
           SALIR <i class="fa-solid fa-power-off"></i>
         </button>
       </div>
@@ -58,14 +58,23 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
   background: #111; 
   padding: 15px 30px;
   border-bottom: 4px solid #fff;
 }
 
-.nav-left {
+.nav-left,
+.nav-right {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+}
+
+.nav-center {
+  min-width: 0;
 }
 
 .brand-title {
@@ -100,10 +109,52 @@ body {
   align-items: center;
   gap: 10px;
   border: 3px solid #000;
+  white-space: nowrap;
   transition: transform 0.2s;
 }
 .logout-btn:hover {
   transform: translate(-3px, -3px);
   box-shadow: 6px 6px 0 #000;
+}
+
+@media (max-width: 640px) {
+  .top-nav {
+    padding: 10px 14px;
+  }
+
+  .brand-title {
+    font-size: 1.75rem;
+    -webkit-text-stroke: 1px #000;
+  }
+
+  .hamburger-btn {
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .menu-icon {
+    font-size: 26px;
+  }
+
+  .logout-btn {
+    padding: 7px 12px;
+    font-size: 1rem;
+    gap: 6px;
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-title {
+    font-size: 1.45rem;
+  }
+
+  .logout-btn {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+  }
 }
 </style>

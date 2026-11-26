@@ -4,7 +4,7 @@
       
       <header class="modal-header">
         <h2 class="modal-title"><i class="fa-solid fa-gauge-high"></i> ACTUALIZAR KILÓMETROS</h2>
-        <button @click="cerrar" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" @click="cerrar" class="close-btn" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
       </header>
       
       <p v-if="car" class="modal-subtitle">
@@ -28,8 +28,8 @@
       <p v-if="errorMsg" class="error-text">{{ errorMsg }}</p>
 
       <div class="modal-actions">
-        <button @click="cerrar" class="btn-cancel cell-shaded">CANCELAR</button>
-        <button @click="guardar" class="btn-save cell-shaded">GUARDAR</button>
+        <button type="button" @click="cerrar" class="btn-cancel cell-shaded">CANCELAR</button>
+        <button type="button" @click="guardar" class="btn-save cell-shaded">GUARDAR</button>
       </div>
     </div>
   </div>
@@ -71,10 +71,12 @@ const guardar = () => {
 <style scoped>
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
+  padding: 12px;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.8);
   backdrop-filter: blur(4px);
   display: flex;
@@ -88,6 +90,11 @@ const guardar = () => {
   padding: 30px;
   width: 90%;
   max-width: 400px;
+  max-height: 92vh;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -154,6 +161,11 @@ const guardar = () => {
   margin-top: 5px;
 }
 
+.input-group {
+  min-width: 0;
+  width: 100%;
+}
+
 label, .input-group label {
   color: #00e5ff !important;
   font-family: 'Bangers', cursive !important;
@@ -165,6 +177,8 @@ label, .input-group label {
 .km-input-wrapper {
   display: flex;
   align-items: center;
+  width: 100%;
+  max-width: 100%;
   background: #000 !important;
   border: 2px solid #fff !important;
   margin-top: 5px;
@@ -178,6 +192,10 @@ label, .input-group label {
 
 .brutalist-input {
   flex-grow: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   background: transparent !important;
   color: #fff !important;
   border: none !important;
@@ -188,6 +206,7 @@ label, .input-group label {
 }
 
 .km-label {
+  flex-shrink: 0;
   color: #555;
   font-family: 'Bangers', cursive;
   font-size: 1.5rem;
@@ -229,5 +248,51 @@ label, .input-group label {
 .btn-cancel:hover, .btn-save:hover {
   transform: translate(-2px, -2px);
   box-shadow: 4px 4px 0 #000;
+}
+
+@media (max-width: 640px) {
+  .modal-content {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    gap: 16px;
+    box-shadow: 6px 6px 0 #000, 0 0 20px rgba(255, 0, 255, 0.3) !important;
+  }
+
+  .modal-header {
+    padding-right: 36px;
+    justify-content: flex-start;
+    box-sizing: border-box;
+  }
+
+  .modal-title {
+    font-size: 1.45rem;
+  }
+
+  .brutalist-input {
+    min-width: 0;
+    width: 100%;
+    font-size: 1.25rem;
+  }
+
+  .km-label {
+    font-size: 1.2rem;
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-actions {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .btn-cancel,
+  .btn-save {
+    flex: none;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
 }
 </style>

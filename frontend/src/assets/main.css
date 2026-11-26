@@ -3,6 +3,19 @@
 /* 1. Fuentes globales para todo el proyecto */
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:ital,wght@0,700;1,900&family=Bangers&family=Roboto:wght@400;500&display=swap');
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
 /* 2. Variables de color globales */
 :root {
   --neon-yellow: #fff200;
@@ -22,6 +35,12 @@ body {
   background-attachment: fixed; 
   font-family: 'Roboto', sans-serif;
   color: #fff;
+}
+
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
 }
 
 /* 4. Clases "Utilidad" globales */
