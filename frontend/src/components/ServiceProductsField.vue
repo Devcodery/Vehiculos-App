@@ -295,6 +295,8 @@ watch(
   flex-direction: column;
   gap: 12px;
   box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field-header {
@@ -579,6 +581,50 @@ watch(
 .empty-open-btn:hover {
   background: #00e5ff;
   color: #000;
+}
+
+@media (max-width: 640px) {
+  .service-products-field {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .field-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .open-picker-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .row-name {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .row-ref {
+    overflow-wrap: anywhere;
+  }
+
+  .stepper-btn {
+    width: 34px;
+    height: 36px;
+  }
+
+  .qty-input {
+    font-size: 16px;
+  }
+
+  .delete-btn {
+    width: 38px;
+    height: 38px;
+  }
 }
 
 @media (max-width: 560px) {

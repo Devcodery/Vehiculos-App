@@ -56,56 +56,78 @@
               </button>
             </div>
 
-            <div class="filters-row">
-              <div class="search-box">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input
-                  ref="searchInputRef"
-                  v-model="searchQuery"
-                  type="text"
-                  class="picker-input search-input"
-                  placeholder="Buscar por nombre, marca, referencia, categoría o detalles..."
-                  @keydown.enter.prevent
-                />
+            <div class="filters-row" :class="{ 'filters-expanded': showMobileFilters }">
+              <div class="search-row">
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                  <input
+                    ref="searchInputRef"
+                    v-model="searchQuery"
+                    type="text"
+                    class="picker-input search-input"
+                    placeholder="Buscar por nombre, marca, referencia, categoría o detalles..."
+                    @keydown.enter.prevent
+                  />
+                  <button
+                    v-if="searchQuery"
+                    type="button"
+                    class="clear-search-btn"
+                    title="Limpiar búsqueda"
+                    aria-label="Limpiar búsqueda"
+                    @click="searchQuery = ''"
+                  >
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+
                 <button
-                  v-if="searchQuery"
                   type="button"
-                  class="clear-search-btn"
-                  title="Limpiar búsqueda"
-                  aria-label="Limpiar búsqueda"
-                  @click="searchQuery = ''"
+                  class="mobile-filters-toggle"
+                  :class="{
+                    'is-open': showMobileFilters,
+                    'has-active': hasSecondaryFilters
+                  }"
+                  :aria-expanded="showMobileFilters"
+                  aria-label="Mostrar u ocultar filtros"
+                  @click="showMobileFilters = !showMobileFilters"
                 >
-                  <i class="fa-solid fa-xmark"></i>
+                  <i class="fa-solid fa-sliders"></i>
+                  <span>Filtros</span>
+                  <span v-if="activeSecondaryFilterCount > 0" class="filters-badge">
+                    {{ activeSecondaryFilterCount }}
+                  </span>
                 </button>
               </div>
 
-              <select
-                v-model="selectedCategory"
-                class="picker-input filter-select"
-                aria-label="Filtrar por categoría"
-              >
-                <option value="TODOS">Todas las categorías</option>
-                <option v-for="cat in availableCategories" :key="cat" :value="cat">
-                  {{ cat }}
-                </option>
-              </select>
-
-              <select
-                v-if="scopeMode === 'all'"
-                v-model="serviceFilter"
-                class="picker-input filter-select"
-                aria-label="Asociado a servicio"
-              >
-                <option value="TODOS">Asociado a servicio: Todos</option>
-                <option value="GENERAL">Uso general</option>
-                <option
-                  v-for="tipo in serviceTypes"
-                  :key="tipo.tipo_revision_id"
-                  :value="String(tipo.tipo_revision_id)"
+              <div class="selects-group">
+                <select
+                  v-model="selectedCategory"
+                  class="picker-input filter-select"
+                  aria-label="Filtrar por categoría"
                 >
-                  {{ tipo.nombre }}
-                </option>
-              </select>
+                  <option value="TODOS">Todas las categorías</option>
+                  <option v-for="cat in availableCategories" :key="cat" :value="cat">
+                    {{ cat }}
+                  </option>
+                </select>
+
+                <select
+                  v-if="scopeMode === 'all'"
+                  v-model="serviceFilter"
+                  class="picker-input filter-select"
+                  aria-label="Asociado a servicio"
+                >
+                  <option value="TODOS">Asociado a servicio: Todos</option>
+                  <option value="GENERAL">Uso general</option>
+                  <option
+                    v-for="tipo in serviceTypes"
+                    :key="tipo.tipo_revision_id"
+                    :value="String(tipo.tipo_revision_id)"
+                  >
+                    {{ tipo.nombre }}
+                  </option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -325,8 +347,36 @@ const scopeMode = ref('all')
 const searchQuery = ref('')
 const selectedCategory = ref('TODOS')
 const serviceFilter = ref('TODOS')
+const showMobileFilters = ref(false)
 const failedImageIds = ref(new Set())
 const searchInputRef = ref(null)
+
+let savedBodyOverflow = ''
+let hasLockedBodyScroll = false
+
+const lockBodyScroll = () => {
+  if (typeof document === 'undefined' || hasLockedBodyScroll) return
+  savedBodyOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+  hasLockedBodyScroll = true
+}
+
+const restoreBodyScroll = () => {
+  if (typeof document === 'undefined' || !hasLockedBodyScroll) return
+  document.body.style.overflow = savedBodyOverflow
+  hasLockedBodyScroll = false
+}
+
+const activeSecondaryFilterCount = computed(() => {
+  let count = 0
+  if (selectedCategory.value !== 'TODOS') count += 1
+  if (serviceFilter.value !== 'TODOS') count += 1
+  return count
+})
+
+const hasSecondaryFilters = computed(
+  () => selectedCategory.value !== 'TODOS' || serviceFilter.value !== 'TODOS'
+)
 
 const normalizeId = (value) => {
   if (value === '' || value === null || value === undefined) return null
@@ -679,13 +729,26 @@ watch(
       searchQuery.value = ''
       selectedCategory.value = 'TODOS'
       serviceFilter.value = 'TODOS'
+      showMobileFilters.value = false
       failedImageIds.value = new Set()
-      window.addEventListener('keydown', handleKeydown)
+      lockBodyScroll()
+      if (typeof window !== 'undefined') {
+        window.addEventListener('keydown', handleKeydown)
+      }
       nextTick(() => {
-        searchInputRef.value?.focus()
+        if (
+          typeof window !== 'undefined' &&
+          window.matchMedia('(pointer: fine)').matches &&
+          window.innerWidth >= 768
+        ) {
+          searchInputRef.value?.focus()
+        }
       })
     } else {
-      window.removeEventListener('keydown', handleKeydown)
+      restoreBodyScroll()
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('keydown', handleKeydown)
+      }
     }
   },
   { immediate: true }
@@ -698,7 +761,10 @@ watch(normalizedServiceTypeId, (nextId) => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('keydown', handleKeydown)
+  restoreBodyScroll()
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', handleKeydown)
+  }
 })
 </script>
 
@@ -706,8 +772,9 @@ onUnmounted(() => {
 .picker-overlay {
   position: fixed;
   inset: 0;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   background: rgba(0, 0, 0, 0.88);
   backdrop-filter: blur(5px);
   display: flex;
@@ -723,6 +790,7 @@ onUnmounted(() => {
   width: 94%;
   max-width: 960px;
   max-height: 90vh;
+  max-height: calc(100dvh - 24px);
   display: flex;
   flex-direction: column;
   border: 4px solid var(--picker-accent, #ff00ff);
@@ -840,6 +908,15 @@ onUnmounted(() => {
   align-items: center;
 }
 
+.search-row,
+.selects-group {
+  display: contents;
+}
+
+.mobile-filters-toggle {
+  display: none;
+}
+
 .search-box {
   position: relative;
   flex: 2 1 260px;
@@ -898,7 +975,10 @@ onUnmounted(() => {
 
 .picker-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 18px 22px;
   display: flex;
   flex-direction: column;
@@ -1363,32 +1443,262 @@ onUnmounted(() => {
 }
 
 @media (max-width: 640px) {
-  .picker-header,
-  .picker-controls,
-  .picker-body,
-  .picker-footer {
-    padding-left: 14px;
-    padding-right: 14px;
+  .picker-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .picker-modal {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    box-shadow: none;
+  }
+
+  .picker-header {
+    padding: 10px 12px;
   }
 
   .picker-title {
-    font-size: 1.55rem;
+    font-size: 1.35rem;
+    gap: 7px;
+    line-height: 1.1;
+  }
+
+  .picker-subtitle {
+    font-size: 0.76rem;
+  }
+
+  .picker-close-btn {
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .picker-controls {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .scope-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .scope-tab {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    text-align: center;
+    gap: 5px;
+  }
+
+  .scope-tab i {
+    flex-shrink: 0;
   }
 
   .filters-row {
     flex-direction: column;
     align-items: stretch;
+    gap: 8px;
   }
 
-  .search-box,
+  .search-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .search-box {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+
+  .picker-input {
+    font-size: 16px;
+  }
+
+  .search-input {
+    padding: 8px 32px 8px 34px;
+  }
+
+  .mobile-filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+    background: #000;
+    color: #fff;
+    border: 2px solid #444;
+    padding: 0 10px;
+    min-height: 38px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mobile-filters-toggle.is-open,
+  .mobile-filters-toggle.has-active {
+    border-color: #00e5ff;
+    color: #00e5ff;
+  }
+
+  .filters-badge {
+    background: var(--picker-accent, #ff00ff);
+    color: #000;
+    font-size: 0.65rem;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #000;
+  }
+
+  .selects-group {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .filters-row.filters-expanded .selects-group {
+    display: flex;
+  }
+
   .filter-select {
     flex: 1 1 auto;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+  }
+
+  .picker-body {
+    padding: 10px 12px;
+    gap: 14px;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .product-card {
+    padding: 9px;
+    gap: 7px;
+    min-width: 0;
+    box-shadow: 3px 3px 0 #000;
+  }
+
+  .card-media {
+    height: 88px;
+  }
+
+  .card-info {
+    min-width: 0;
+  }
+
+  .card-brand,
+  .card-ref {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-name {
+    font-size: 0.85rem;
+    min-height: 2.3em;
+  }
+
+  .card-actions {
+    gap: 4px;
+    padding-top: 6px;
+  }
+
+  .add-card-btn {
+    font-size: 1rem;
+    padding: 7px 6px;
+    min-height: 36px;
+  }
+
+  .qty-stepper {
+    min-width: 0;
+  }
+
+  .stepper-btn {
+    width: 26px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .stepper-input {
+    min-width: 24px;
+    font-size: 16px;
+    padding: 2px;
+  }
+
+  .remove-card-btn {
+    width: 32px;
+    height: 36px;
+  }
+
+  .outside-banner {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .outside-banner .cta-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .picker-footer {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .footer-summary {
+    font-size: 0.74rem;
+    line-height: 1.25;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
   }
 
   .done-btn {
-    width: 100%;
+    width: auto;
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 1.15rem;
     justify-content: center;
+  }
+}
+
+@media (max-width: 350px) {
+  .products-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

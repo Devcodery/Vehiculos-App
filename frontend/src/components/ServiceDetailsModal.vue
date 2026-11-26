@@ -323,10 +323,12 @@ const formatearFecha = (fechaStr) => {
 <style scoped>
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
+  padding: 12px;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(5px);
   display: flex;
@@ -337,16 +339,18 @@ const formatearFecha = (fechaStr) => {
 
 .modal-content {
   background: #111 !important;
-  padding: 30px;
+  padding: 24px 26px;
   width: 95%;
   max-width: 650px;
   max-height: 90vh;
+  max-height: calc(100dvh - 24px);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   border: 4px solid #00ff66 !important;
   box-shadow: 12px 12px 0 #000, 0 0 35px rgba(0, 255, 102, 0.2) !important;
-  overflow-y: auto;
+  overflow: hidden;
+  box-sizing: border-box;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
 
@@ -355,29 +359,34 @@ const formatearFecha = (fechaStr) => {
   box-shadow: 12px 12px 0 #000, 0 0 35px rgba(255, 204, 0, 0.2) !important;
 }
 
-.modal-content::-webkit-scrollbar {
+.service-details-body::-webkit-scrollbar,
+.edit-form-body::-webkit-scrollbar {
   width: 8px;
 }
 
-.modal-content::-webkit-scrollbar-track {
+.service-details-body::-webkit-scrollbar-track,
+.edit-form-body::-webkit-scrollbar-track {
   background: #111;
 }
 
-.modal-content::-webkit-scrollbar-thumb {
+.service-details-body::-webkit-scrollbar-thumb {
   background: #00ff66;
   border: 2px solid #111;
 }
 
-.editing-mode::-webkit-scrollbar-thumb {
+.editing-mode .edit-form-body::-webkit-scrollbar-thumb {
   background: #ffcc00;
+  border: 2px solid #111;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   border-bottom: 3px solid #00ff66;
   padding-bottom: 12px;
+  flex-shrink: 0;
   transition: border-color 0.3s;
 }
 
@@ -395,6 +404,7 @@ const formatearFecha = (fechaStr) => {
   gap: 12px;
   font-weight: normal;
   text-shadow: 2px 2px 0 #000;
+  min-width: 0;
   transition: color 0.3s;
 }
 
@@ -409,6 +419,9 @@ const formatearFecha = (fechaStr) => {
   color: #fff;
   cursor: pointer;
   padding: 0;
+  min-width: 36px;
+  min-height: 36px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -428,6 +441,17 @@ const formatearFecha = (fechaStr) => {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+
+.service-details-body > *,
+.edit-form-body > * {
+  flex-shrink: 0;
 }
 
 /* Grids for info */
@@ -443,14 +467,6 @@ const formatearFecha = (fechaStr) => {
   gap: 15px;
 }
 
-@media (max-width: 480px) {
-
-  .main-info-grid,
-  .secondary-info-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .cell-shaded-inner {
   background: rgba(255, 255, 255, 0.05);
   border: 2px solid #333;
@@ -458,6 +474,7 @@ const formatearFecha = (fechaStr) => {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .info-label {
@@ -472,6 +489,7 @@ const formatearFecha = (fechaStr) => {
   color: #fff;
   font-size: 1.1rem;
   font-weight: bold;
+  word-break: break-word;
 }
 
 .service-type {
@@ -524,6 +542,7 @@ const formatearFecha = (fechaStr) => {
   font-size: 1rem;
   line-height: 1.4;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .empty-text {
@@ -599,6 +618,7 @@ const formatearFecha = (fechaStr) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
 
 .product-brand {
@@ -620,6 +640,7 @@ const formatearFecha = (fechaStr) => {
   color: #fff;
   font-weight: 500;
   font-size: 1rem;
+  word-break: break-word;
 }
 
 .product-meta {
@@ -656,16 +677,11 @@ const formatearFecha = (fechaStr) => {
   gap: 15px;
 }
 
-@media (max-width: 480px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .input-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .label-form {
@@ -677,6 +693,10 @@ const formatearFecha = (fechaStr) => {
 }
 
 .input-form {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: #000;
   color: #fff;
   border: 2px solid #555;
@@ -702,7 +722,9 @@ const formatearFecha = (fechaStr) => {
 .modal-actions {
   display: flex;
   gap: 15px;
-  margin-top: 10px;
+  flex-shrink: 0;
+  padding-top: 10px;
+  border-top: 2px dashed #333;
   flex-wrap: wrap;
 }
 
@@ -719,6 +741,10 @@ const formatearFecha = (fechaStr) => {
   font-size: 1.2rem;
   cursor: pointer;
   text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   transition: transform 0.1s, box-shadow 0.1s;
 }
 
@@ -754,5 +780,70 @@ const formatearFecha = (fechaStr) => {
 .btn-cancel {
   background: #ccc;
   color: #000;
+}
+
+@media (max-width: 640px) {
+  .modal-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .modal-content {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    padding: 14px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    box-shadow: none !important;
+  }
+
+  .modal-title {
+    font-size: 1.5rem;
+  }
+
+  .service-details-body,
+  .edit-form-body {
+    gap: 14px;
+    padding-right: 0;
+  }
+
+  .main-info-grid,
+  .secondary-info-grid,
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .input-form {
+    font-size: 16px;
+  }
+
+  .products-list {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+
+  .modal-actions {
+    gap: 8px;
+    margin-top: 0;
+  }
+
+  .btn-close,
+  .btn-edit,
+  .btn-delete,
+  .btn-save,
+  .btn-cancel {
+    min-width: 0;
+    font-size: 1.05rem;
+    padding: 10px 8px;
+    min-height: 44px;
+  }
 }
 </style>

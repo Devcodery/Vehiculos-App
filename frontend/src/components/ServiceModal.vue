@@ -8,52 +8,53 @@
         </header>
         
         <form @submit.prevent="saveService" class="comic-form">
-          <div class="form-grid">
-            
-            <div class="input-group">
-              <label for="vehiculo" class="label-form">Vehículo:</label>
-              <select id="vehiculo" v-model="serviceForm.vehiculo_id" class="input-form select-form" required>
-                <option value="" disabled>Selecciona un coche...</option>
-                <option v-for="car in vehiculos" :key="car.matricula" :value="car.matricula">
-                  {{ car.matricula }} - {{ car.alias || car.modelo }}
-                </option>
-              </select>
+          <div class="modal-scroll-body">
+            <div class="form-grid">
+              <div class="input-group">
+                <label for="vehiculo" class="label-form">Vehículo:</label>
+                <select id="vehiculo" v-model="serviceForm.vehiculo_id" class="input-form select-form" required>
+                  <option value="" disabled>Selecciona un coche...</option>
+                  <option v-for="car in vehiculos" :key="car.matricula" :value="car.matricula">
+                    {{ car.matricula }} - {{ car.alias || car.modelo }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label for="tipo_revision" class="label-form">Tipo de Servicio:</label>
+                <select id="tipo_revision" v-model="serviceForm.tipo_revision_id" class="input-form select-form" required>
+                  <option value="" disabled>Selecciona el tipo...</option>
+                  <option v-for="tipo in tiposRevision" :key="tipo.tipo_revision_id" :value="tipo.tipo_revision_id">
+                    {{ tipo.nombre }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label for="km_servicio" class="label-form">Kilometraje Actual:</label>
+                <input id="km_servicio" v-model="serviceForm.kilometro_servicio" type="number" class="input-form" required min="0" placeholder="Ej: 45000">
+              </div>
+
+              <div class="input-group">
+                <label for="precio_servicio" class="label-form">Precio Total (€):</label>
+                <input id="precio_servicio" v-model="serviceForm.precio" type="number" step="0.01" class="input-form" min="0" placeholder="Ej: 150.50">
+              </div>
+
+              <div class="input-group" style="grid-column: 1 / -1;">
+                <label for="notas_servicio" class="label-form">Notas:</label>
+                <textarea id="notas_servicio" v-model="serviceForm.nota" rows="2" class="input-form" placeholder="Ej: Se observa desgaste en la correa, revisar en la próxima..."></textarea>
+              </div>
             </div>
 
-            <div class="input-group">
-              <label for="tipo_revision" class="label-form">Tipo de Servicio:</label>
-              <select id="tipo_revision" v-model="serviceForm.tipo_revision_id" class="input-form select-form" required>
-                <option value="" disabled>Selecciona el tipo...</option>
-                <option v-for="tipo in tiposRevision" :key="tipo.tipo_revision_id" :value="tipo.tipo_revision_id">
-                  {{ tipo.nombre }}
-                </option>
-              </select>
-            </div>
-
-            <div class="input-group">
-              <label for="km_servicio" class="label-form">Kilometraje Actual:</label>
-              <input id="km_servicio" v-model="serviceForm.kilometro_servicio" type="number" class="input-form" required min="0" placeholder="Ej: 45000">
-            </div>
-
-            <div class="input-group">
-              <label for="precio_servicio" class="label-form">Precio Total (€):</label>
-              <input id="precio_servicio" v-model="serviceForm.precio" type="number" step="0.01" class="input-form" min="0" placeholder="Ej: 150.50">
-            </div>
-
-            <div class="input-group" style="grid-column: 1 / -1;">
-              <label for="notas_servicio" class="label-form">Notas:</label>
-              <textarea id="notas_servicio" v-model="serviceForm.nota" rows="2" class="input-form" placeholder="Ej: Se observa desgaste en la correa, revisar en la próxima..."></textarea>
-            </div>
+            <ServiceProductsField
+              v-model="selectedProducts"
+              :products="catalogoProductos"
+              :service-types="tiposRevision"
+              :selected-service-type-id="serviceForm.tipo_revision_id"
+              title="MATERIALES UTILIZADOS"
+              accent-color="#ff00ff"
+            />
           </div>
-
-          <ServiceProductsField
-            v-model="selectedProducts"
-            :products="catalogoProductos"
-            :service-types="tiposRevision"
-            :selected-service-type-id="serviceForm.tipo_revision_id"
-            title="MATERIALES UTILIZADOS"
-            accent-color="#ff00ff"
-          />
 
           <div class="modal-actions">
             <button type="button" class="cancel-btn cell-shaded" @click="cerrar">
@@ -147,19 +148,32 @@ const saveService = async () => {
 
 <style scoped>
 .modal-overlay {
-  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-  background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
-  display: flex; justify-content: center; align-items: center; z-index: 1000;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: 12px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 .modal-content {
-  background: #111 !important; 
-  padding: 30px; 
-  width: 90%; 
+  background: #111 !important;
+  padding: 22px 24px;
+  width: 90%;
   max-width: 680px;
-  border: 4px solid #ff00ff !important; 
+  border: 4px solid #ff00ff !important;
   box-shadow: 12px 12px 0 #000, 0 0 30px rgba(255, 0, 255, 0.3) !important;
-  max-height: 95vh; 
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
   box-sizing: border-box;
 }
 
@@ -170,9 +184,11 @@ const saveService = async () => {
   background: transparent;
   border-bottom: none;
   padding: 0;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
   width: 100%;
   position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 .modal-title {
   font-family: 'Bangers', cursive;
@@ -195,6 +211,8 @@ const saveService = async () => {
   color: #fff;
   cursor: pointer;
   padding: 0;
+  min-width: 36px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -204,24 +222,60 @@ const saveService = async () => {
   color: #ff00ff;
 }
 
+.comic-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
 
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; } 
+.modal-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
 
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 20px;
+}
 
-.modal-actions { display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  flex-shrink: 0;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px dashed #333;
+}
 .cancel-btn, .save-btn {
-  font-family: 'Bangers', cursive; font-size: 1.2rem; padding: 10px 20px;
-  cursor: pointer; transition: transform 0.2s;
+  font-family: 'Bangers', cursive;
+  font-size: 1.2rem;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: transform 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 .cancel-btn { background: #ff3366; color: #fff; border: 3px solid #000; }
 .save-btn { background: var(--neon-pink); color: #000; border: 3px solid #000; }
 .cancel-btn:hover, .save-btn:hover { transform: translate(-3px, -3px); }
 
 
-.input-group { 
-  display: flex; 
+.input-group {
+  display: flex;
   flex-direction: column;
-  margin: 0; 
+  margin: 0;
+  min-width: 0;
 }
 label, .label-form {
   color: #00e5ff !important;
@@ -232,8 +286,10 @@ label, .label-form {
   margin: 0.35em;
 }
 .input-form {
-    width: 100% !important; 
-    box-sizing: border-box !important; 
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
     padding: 10px 12px !important;
     background: #000 !important;
     color: #ffffff !important;
@@ -250,4 +306,68 @@ textarea.input-form { resize: vertical; box-sizing: border-box; font-family: 'Or
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+@media (max-width: 640px) {
+  .modal-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .modal-content {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    padding: 14px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    box-shadow: none !important;
+  }
+
+  .modal-header {
+    margin-bottom: 12px;
+    padding-right: 36px;
+    justify-content: flex-start;
+  }
+
+  .modal-title {
+    font-size: 1.45rem;
+  }
+
+  .modal-scroll-body {
+    padding-right: 0;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .input-form {
+    font-size: 16px !important;
+    padding: 10px !important;
+  }
+
+  .modal-actions {
+    flex-direction: row;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .cancel-btn,
+  .save-btn {
+    flex: 1;
+    min-height: 46px;
+    font-size: 1.1rem;
+    padding: 10px 12px;
+    gap: 6px;
+    text-align: center;
+    line-height: 1.15;
+  }
+}
 </style>
