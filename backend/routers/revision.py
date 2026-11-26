@@ -37,6 +37,60 @@ class RevisionTypeUpdate(BaseModel):
     cada_cuantos_Km: Optional[int] = None
     cada_cuantos_Meses: Optional[int] = None
 
+
+def _get_revision_products(session: Session, revision_id: int) -> list[dict]:
+    """Return product details and quantities linked to a revision."""
+    products_query = session.exec(
+        select(Product, RevisionProducts.cantidad)
+        .join(RevisionProducts, col(RevisionProducts.producto_id) == Product.producto_id)
+        .where(RevisionProducts.revision_id == revision_id)
+    ).all()
+
+    return [
+        {
+            "producto_id": prod.producto_id,
+            "marca": prod.marca,
+            "nombre": prod.nombre,
+            "referencia": prod.referencia,
+            "categoria": prod.categoria,
+            "imagen": prod.imagen,
+            "tipo_revision_id": prod.tipo_revision_id,
+            "cantidad": cantidad,
+        }
+        for prod, cantidad in products_query
+    ]
+
+
+def _validate_and_aggregate_products(
+    session: Session, items: List[ProductoUtilizadoIn]
+) -> dict[int, int]:
+    """Validate item quantities, sum duplicate producto_id entries, and verify products exist."""
+    aggregated: dict[int, int] = {}
+    for item in items:
+        if item.cantidad < 1:
+            raise HTTPException(
+                status_code=400,
+                detail="La cantidad de cada producto debe ser al menos 1",
+            )
+        aggregated[item.producto_id] = aggregated.get(item.producto_id, 0) + item.cantidad
+
+    if not aggregated:
+        return {}
+
+    existing_ids = set(
+        session.exec(
+            select(Product.producto_id).where(
+                col(Product.producto_id).in_(list(aggregated.keys()))
+            )
+        ).all()
+    )
+    for prod_id in aggregated:
+        if prod_id not in existing_ids:
+            raise HTTPException(status_code=404, detail=f"Producto {prod_id} no encontrado")
+
+    return aggregated
+
+
 @router.post("/tipos/", response_model=RevisionType)
 async def create_revision_type(revision_type: RevisionType,
                                current_user: User = Depends(get_current_user),
@@ -64,6 +118,11 @@ async def create_revision(revision_data: RevisionCreateIn,
     if not rev_type:
         raise HTTPException(status_code=404, detail="Tipo de revisión no encontrado")
 
+    # Validate products before persisting the revision to avoid orphan records on error.
+    aggregated_products = _validate_and_aggregate_products(
+        session, revision_data.productos_utilizados
+    )
+
     nueva_revision = Revision(
         vehiculo_id=revision_data.vehiculo_id,
         tipo_revision_id=revision_data.tipo_revision_id,
@@ -73,19 +132,18 @@ async def create_revision(revision_data: RevisionCreateIn,
     )
     
     session.add(nueva_revision)
+    session.flush()
+
+    for prod_id, cantidad in aggregated_products.items():
+        link = RevisionProducts(
+            revision_id=nueva_revision.revision_id,
+            producto_id=prod_id,
+            cantidad=cantidad
+        )
+        session.add(link)
+
     session.commit()
     session.refresh(nueva_revision)
-    
-    if revision_data.productos_utilizados:
-        for prod in revision_data.productos_utilizados:
-            link = RevisionProducts(
-                revision_id=nueva_revision.revision_id,
-                producto_id=prod.producto_id,
-                cantidad=prod.cantidad
-            )
-            session.add(link)
-        
-        session.commit()
     
     next_service_km = nueva_revision.kilometro_servicio + rev_type.cada_cuantos_Km
     log_action("revisions", "registro_revision", current_user.email, f"Registrada revisión {nueva_revision.revision_id} para coche {nueva_revision.vehiculo_id} ({rev_type.nombre}) a los {nueva_revision.kilometro_servicio} km")
@@ -114,25 +172,7 @@ async def list_revisions(current_user: User = Depends(get_current_user),
         rev_data = rev.model_dump()
         rev_type = session.get(RevisionType, rev.tipo_revision_id)
         rev_data["tipo_revision_nombre"] = rev_type.nombre if rev_type else "Mantenimiento"
-        
-        products_query = session.exec(
-            select(Product, RevisionProducts.cantidad)
-            .join(RevisionProducts, col(RevisionProducts.producto_id) == Product.producto_id)
-            .where(RevisionProducts.revision_id == rev.revision_id)
-        ).all()
-        
-        rev_data["productos"] = [
-            {
-                "producto_id": prod.producto_id,
-                "marca": prod.marca,
-                "nombre": prod.nombre,
-                "referencia": prod.referencia,
-                "categoria": prod.categoria,
-                "cantidad": cantidad
-            }
-            for prod, cantidad in products_query
-        ]
-        
+        rev_data["productos"] = _get_revision_products(session, rev.revision_id)
         result.append(rev_data)
         
     return result
@@ -208,6 +248,15 @@ async def update_revision(revision_id: int,
         rev_type = session.get(RevisionType, revision_data.tipo_revision_id)
         if not rev_type:
             raise HTTPException(status_code=404, detail="Tipo de revisión no encontrado")
+
+    # Validate products before mutating the revision or deleting existing product links.
+    aggregated_products = (
+        _validate_and_aggregate_products(session, revision_data.productos_utilizados)
+        if revision_data.productos_utilizados is not None
+        else None
+    )
+
+    if revision_data.tipo_revision_id is not None:
         revision.tipo_revision_id = revision_data.tipo_revision_id
         
     if revision_data.kilometro_servicio is not None:
@@ -223,49 +272,33 @@ async def update_revision(revision_id: int,
         revision.fecha = revision_data.fecha
 
     session.add(revision)
-    session.commit()
-    session.refresh(revision)
     
-    if revision_data.productos_utilizados is not None:
+    if aggregated_products is not None:
         existing_links = session.exec(
             select(RevisionProducts).where(RevisionProducts.revision_id == revision.revision_id)
         ).all()
         for link in existing_links:
             session.delete(link)
-        session.commit()
+        # Flush deletes before inserting new links so identical (revision_id, producto_id) keys do not collide.
+        session.flush()
         
-        for prod in revision_data.productos_utilizados:
+        for prod_id, cantidad in aggregated_products.items():
             link = RevisionProducts(
                 revision_id=revision.revision_id,
-                producto_id=prod.producto_id,
-                cantidad=prod.cantidad
+                producto_id=prod_id,
+                cantidad=cantidad
             )
             session.add(link)
-        session.commit()
+
+    session.commit()
+    session.refresh(revision)
         
     log_action("revisions", "actualizacion_revision", current_user.email, f"Actualizada revisión {revision.revision_id} para coche {revision.vehiculo_id}")
     
     rev_type = session.get(RevisionType, revision.tipo_revision_id)
     updated_data = revision.model_dump()
     updated_data["tipo_revision_nombre"] = rev_type.nombre if rev_type else "Mantenimiento"
-    
-    products_query = session.exec(
-        select(Product, RevisionProducts.cantidad)
-        .join(RevisionProducts, col(RevisionProducts.producto_id) == Product.producto_id)
-        .where(RevisionProducts.revision_id == revision.revision_id)
-    ).all()
-    
-    updated_data["productos"] = [
-        {
-            "producto_id": prod.producto_id,
-            "marca": prod.marca,
-            "nombre": prod.nombre,
-            "referencia": prod.referencia,
-            "categoria": prod.categoria,
-            "cantidad": cantidad
-        }
-        for prod, cantidad in products_query
-    ]
+    updated_data["productos"] = _get_revision_products(session, revision.revision_id)
     
     return updated_data
 

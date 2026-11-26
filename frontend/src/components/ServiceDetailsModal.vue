@@ -7,7 +7,7 @@
           <i class="fa-solid" :class="isEditing ? 'fa-pen-to-square' : 'fa-file-invoice'"></i>
           {{ isEditing ? 'EDITAR SERVICIO' : 'DETALLE DE SERVICIO' }}
         </h2>
-        <button @click="cerrar" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" @click="cerrar" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
       </header>
 
       <!-- VIEW MODE -->
@@ -55,16 +55,31 @@
 
           <div v-if="service.productos && service.productos.length > 0" class="products-list">
             <div v-for="prod in service.productos" :key="prod.producto_id" class="product-item cell-shaded-inner">
-              <div class="product-header">
-                <span class="product-brand">{{ prod.marca }}</span>
-                <span class="product-qty">x{{ prod.cantidad }}</span>
+              <div class="product-thumb">
+                <img
+                  v-if="getProductImageSrc(prod)"
+                  :src="getProductImageSrc(prod)"
+                  :alt="prod.nombre || 'Imagen de producto'"
+                  class="product-thumb-img"
+                  @error="handleImageError(prod.producto_id)"
+                />
+                <div v-else class="product-thumb-fallback">
+                  <i class="fa-solid fa-box-open"></i>
+                </div>
               </div>
-              <div class="product-name">{{ prod.nombre }}</div>
-              <div class="product-meta">
-                <span v-if="prod.referencia" class="product-ref"><i class="fa-solid fa-hashtag"></i> {{ prod.referencia
-                  }}</span>
-                <span v-if="prod.categoria" class="product-cat"><i class="fa-solid fa-tags"></i> {{ prod.categoria
-                  }}</span>
+
+              <div class="product-info">
+                <div class="product-header">
+                  <span class="product-brand">{{ prod.marca }}</span>
+                  <span class="product-qty">x{{ prod.cantidad }}</span>
+                </div>
+                <div class="product-name">{{ prod.nombre }}</div>
+                <div class="product-meta">
+                  <span v-if="prod.referencia" class="product-ref"><i class="fa-solid fa-hashtag"></i> {{ prod.referencia
+                    }}</span>
+                  <span v-if="prod.categoria" class="product-cat"><i class="fa-solid fa-tags"></i> {{ prod.categoria
+                    }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -110,56 +125,36 @@
           </div>
         </div>
 
-        <!-- Products Section in Edit mode -->
-        <div class="products-section cell-shaded-inner">
-          <div class="products-header">
-            <h4 class="section-subtitle"><i class="fa-solid fa-box-open"></i> PIEZAS / REPUESTOS</h4>
-            <button type="button" class="add-product-btn cell-shaded" @click="addProductRow">
-              <i class="fa-solid fa-plus"></i> Añadir Pieza
-            </button>
-          </div>
-
-          <div v-for="(prod, index) in selectedProducts" :key="index" class="product-row">
-            <select v-model="prod.producto_id" class="input-form select-form" required>
-              <option value="" disabled>Elige un producto...</option>
-              <option v-for="item in productosFiltrados" :key="item.producto_id" :value="item.producto_id">
-                {{ item.marca }} - {{ item.nombre }} {{ !item.tipo_revision_id ? '(General)' : '' }}
-              </option>
-            </select>
-
-            <input v-model="prod.cantidad" type="number" class="input-form qty-input" min="1" required>
-
-            <button type="button" class="delete-row-btn" @click="removeProductRow(index)" title="Quitar pieza">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </div>
-
-          <p v-if="selectedProducts.length === 0" class="no-products-text">
-            No se han añadido repuestos a este servicio.
-          </p>
-        </div>
+        <ServiceProductsField
+          v-model="selectedProducts"
+          :products="catalogoProductos"
+          :service-types="tiposRevision"
+          :selected-service-type-id="editForm.tipo_revision_id"
+          title="PIEZAS / REPUESTOS"
+          accent-color="#ffcc00"
+        />
       </form>
 
       <!-- ACTIONS -->
       <!-- View mode actions -->
       <div class="modal-actions" v-if="!isEditing">
-        <button @click="entrarEditMode" class="btn-edit cell-shaded">
+        <button type="button" @click="entrarEditMode" class="btn-edit cell-shaded">
           <i class="fa-solid fa-pen-to-square"></i> EDITAR
         </button>
-        <button @click="eliminarServicio" class="btn-delete cell-shaded">
+        <button type="button" @click="eliminarServicio" class="btn-delete cell-shaded">
           <i class="fa-solid fa-trash-can"></i> ELIMINAR
         </button>
-        <button @click="cerrar" class="btn-close cell-shaded">
+        <button type="button" @click="cerrar" class="btn-close cell-shaded">
           CERRAR
         </button>
       </div>
 
       <!-- Edit mode actions -->
       <div class="modal-actions" v-else>
-        <button @click="saveChanges" class="btn-save cell-shaded">
+        <button type="button" @click="saveChanges" class="btn-save cell-shaded">
           <i class="fa-solid fa-floppy-disk"></i> GUARDAR
         </button>
-        <button @click="cancelarEdicion" class="btn-cancel cell-shaded">
+        <button type="button" @click="cancelarEdicion" class="btn-cancel cell-shaded">
           CANCELAR
         </button>
       </div>
@@ -169,9 +164,11 @@
 </template>
 
 <script setup>
-import { ref, computed, defineProps, defineEmits } from 'vue'
+import { ref, watch } from 'vue'
 import api from '@/services/api'
 import { useNotificationStore } from '@/stores/notification'
+import ServiceProductsField from '@/components/ServiceProductsField.vue'
+import { getMediaUrl } from '@/utils/media'
 
 const props = defineProps({
   show: Boolean,
@@ -185,6 +182,7 @@ const isEditing = ref(false)
 const tiposRevision = ref([])
 const catalogoProductos = ref([])
 const cargandoDropdowns = ref(false)
+const failedImageIds = ref(new Set())
 
 const editForm = ref({
   tipo_revision_id: '',
@@ -196,18 +194,35 @@ const editForm = ref({
 
 const selectedProducts = ref([])
 
-const productosFiltrados = computed(() => {
-  if (!editForm.value.tipo_revision_id) {
-    return catalogoProductos.value
-  }
-  const tipoId = parseInt(editForm.value.tipo_revision_id)
-  return catalogoProductos.value.filter(
-    p => p.tipo_revision_id === null || p.tipo_revision_id === undefined || p.tipo_revision_id === tipoId
-  )
+const resetViewState = () => {
+  failedImageIds.value = new Set()
+  isEditing.value = false
+}
+
+watch(() => props.service, () => {
+  resetViewState()
 })
 
+watch(() => props.show, (visible) => {
+  if (!visible) {
+    resetViewState()
+  }
+})
+
+const getProductImageSrc = (prod) => {
+  if (!prod || failedImageIds.value.has(prod.producto_id)) {
+    return null
+  }
+  return getMediaUrl(prod.imagen)
+}
+
+const handleImageError = (productId) => {
+  const next = new Set(failedImageIds.value)
+  next.add(productId)
+  failedImageIds.value = next
+}
+
 const fetchDropdownData = async () => {
-  if (tiposRevision.value.length > 0) return
   cargandoDropdowns.value = true
   try {
     const [tiposRes, productosRes] = await Promise.all([
@@ -247,26 +262,20 @@ const cancelarEdicion = () => {
   isEditing.value = false
 }
 
-const addProductRow = () => {
-  selectedProducts.value.push({ producto_id: '', cantidad: 1 })
-}
-
-const removeProductRow = (index) => {
-  selectedProducts.value.splice(index, 1)
-}
-
 const saveChanges = async () => {
   try {
     const payload = {
-      tipo_revision_id: parseInt(editForm.value.tipo_revision_id),
-      kilometro_servicio: parseInt(editForm.value.kilometro_servicio),
+      tipo_revision_id: parseInt(editForm.value.tipo_revision_id, 10),
+      kilometro_servicio: parseInt(editForm.value.kilometro_servicio, 10),
       precio: editForm.value.precio !== null && editForm.value.precio !== '' ? parseFloat(editForm.value.precio) : null,
       nota: editForm.value.nota,
       fecha: editForm.value.fecha || null,
-      productos_utilizados: selectedProducts.value.map(p => ({
-        producto_id: parseInt(p.producto_id),
-        cantidad: parseInt(p.cantidad)
-      }))
+      productos_utilizados: selectedProducts.value
+        .filter(p => p && p.producto_id && !Number.isNaN(parseInt(p.producto_id, 10)))
+        .map(p => ({
+          producto_id: parseInt(p.producto_id, 10),
+          cantidad: Math.max(1, parseInt(p.cantidad, 10) || 1)
+        }))
     }
 
     const response = await api.patch(`/revisiones/${props.service.revision_id}`, payload)
@@ -296,7 +305,7 @@ const eliminarServicio = async () => {
 }
 
 const cerrar = () => {
-  isEditing.value = false
+  resetViewState()
   emit('close')
 }
 
@@ -330,7 +339,7 @@ const formatearFecha = (fechaStr) => {
   background: #111 !important;
   padding: 30px;
   width: 95%;
-  max-width: 550px;
+  max-width: 650px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
@@ -526,7 +535,7 @@ const formatearFecha = (fechaStr) => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 200px;
+  max-height: 240px;
   overflow-y: auto;
   padding-right: 5px;
 }
@@ -542,8 +551,48 @@ const formatearFecha = (fechaStr) => {
 .product-item {
   border-left: 3px solid #ff00ff;
   background: rgba(255, 0, 255, 0.02);
-  gap: 6px;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
   padding: 10px 12px;
+}
+
+.product-thumb {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  background: #000;
+  border: 2px solid #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.product-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.product-thumb-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+  font-size: 1.3rem;
+}
+
+.product-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .product-header {
@@ -575,7 +624,8 @@ const formatearFecha = (fechaStr) => {
 
 .product-meta {
   display: flex;
-  gap: 15px;
+  flex-wrap: wrap;
+  gap: 8px 15px;
   font-size: 0.8rem;
   color: #888;
 }
@@ -646,78 +696,6 @@ const formatearFecha = (fechaStr) => {
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
-}
-
-/* Products Section in Edit mode */
-.products-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  border: 2px solid #444;
-}
-
-.products-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px dashed #444;
-  padding-bottom: 8px;
-}
-
-.add-product-btn {
-  background: #00e5ff;
-  color: #000;
-  font-family: 'Bangers', cursive;
-  font-size: 0.95rem;
-  padding: 4px 10px;
-  border: 2px solid #000;
-  cursor: pointer;
-  transition: transform 0.1s;
-}
-
-.add-product-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 2px 2px 0 #000;
-}
-
-.product-row {
-  display: grid;
-  grid-template-columns: 1fr 70px 40px; 
-  gap: 8px;
-  align-items: center;
-  width: 100%;
-  box-sizing: border-box;
-}
-.qty-input {
-  width: 100%; 
-  text-align: center;
-  box-sizing: border-box;
-  padding: 10px 5px !important;
-}
-
-.delete-row-btn {
-  background: transparent;
-  border: none;
-  color: #ff3366;
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.1s;
-}
-
-.delete-row-btn:hover {
-  color: #ff00ff;
-}
-
-.no-products-text {
-  text-align: center;
-  color: #666;
-  font-size: 0.9rem;
-  margin: 5px 0;
-  font-style: italic;
 }
 
 /* ACTIONS STYLING */
