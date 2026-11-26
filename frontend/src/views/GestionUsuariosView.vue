@@ -346,7 +346,7 @@ onMounted(() => {
 /* Estadísticas */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 20px;
   margin-bottom: 25px;
 }
@@ -436,6 +436,7 @@ onMounted(() => {
   font-family: 'Orbitron', sans-serif;
   font-size: 0.95rem;
   width: 100%;
+  box-sizing: border-box;
   outline: none;
   transition: border-color 0.2s;
 }
@@ -456,7 +457,7 @@ onMounted(() => {
 /* Grilla de Usuarios */
 .users-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
   gap: 25px;
 }
 
@@ -468,6 +469,8 @@ onMounted(() => {
   flex-direction: column;
   gap: 18px;
   position: relative;
+  min-width: 0;
+  box-sizing: border-box;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
@@ -558,6 +561,8 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+  flex: 1;
   overflow: hidden;
 }
 
@@ -648,10 +653,27 @@ onMounted(() => {
   color: #ffcc00;
 }
 
+.dashboard-wrapper,
+.section-header,
+.filters-bar,
+.action-btn {
+  box-sizing: border-box;
+}
+
 @media (max-width: 768px) {
+  .dashboard-wrapper {
+    padding: 12px;
+  }
+
   .section-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .section-title {
+    font-size: 1.65rem;
+    flex-wrap: wrap;
+    word-break: break-word;
   }
 
   .header-actions {
@@ -665,6 +687,20 @@ onMounted(() => {
 
   .filters-bar {
     flex-direction: column;
+  }
+
+  .search-group,
+  .select-group {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .brutalist-input {
+    font-size: 16px;
+  }
+
+  .user-card {
+    padding: 14px;
   }
 }
 </style>

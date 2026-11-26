@@ -76,15 +76,16 @@
 
             <section class="telemetry-panel">
 
-                <div class="stat-box cell-shaded money-box"
-                    style="width: 100%; flex-direction: row; justify-content: space-around; gap: 20px; padding: 15px;">
-                    <div style="display: flex; align-items: center; gap: 15px;">
-                        <i class="fa-solid fa-sack-dollar stat-icon" style="margin: 0; font-size: 2.2rem;"></i>
-                        <h4 style="margin: 0;">INVERSIÓN TOTAL:</h4>
-                    </div>
-                    <div style="text-align: right;">
-                        <span class="stat-value" style="font-size: 1.8rem; margin: 0;">{{ gastoTotal }} €</span>
-                        <p class="stat-subtext" style="margin: 0;">Último servicio: {{ costeUltimoServicio }} €</p>
+                <div class="stat-box cell-shaded money-box">
+                    <div class="money-box-inner">
+                        <div class="money-title-group">
+                            <i class="fa-solid fa-sack-dollar stat-icon"></i>
+                            <h4>INVERSIÓN TOTAL:</h4>
+                        </div>
+                        <div class="money-values">
+                            <span class="stat-value">{{ gastoTotal }} €</span>
+                            <p class="stat-subtext">Último servicio: {{ costeUltimoServicio }} €</p>
+                        </div>
                     </div>
                 </div>
 
@@ -200,7 +201,7 @@ const onServiceUpdated = async (updatedSrv) => {
     selectedService.value = updatedSrv
 }
 
-const onServiceDeleted = async (deletedId) => {
+const onServiceDeleted = async () => {
     await fetchData()
     showDetailsModal.value = false
     selectedService.value = null
@@ -350,8 +351,8 @@ const planMantenimiento = computed(() => {
 
         const kmRestantes = proximoKm - kmActual
 
-        let estadoTexto = ''
-        let estadoClase = ''
+        let estadoTexto
+        let estadoClase
 
         if (kmRestantes <= 0) {
             estadoTexto = 'VENCIDO'
@@ -426,6 +427,9 @@ const planMantenimiento = computed(() => {
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     box-shadow: 12px 12px 0 #000;
 }
 
@@ -474,6 +478,7 @@ const planMantenimiento = computed(() => {
 .input-group {
     display: flex;
     flex-direction: column;
+    min-width: 0;
     margin: 0;
 }
 
@@ -588,6 +593,9 @@ label,
     display: flex;
     flex-direction: column;
     gap: 30px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .stats-grid {
@@ -605,12 +613,53 @@ label,
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    min-width: 0;
+    max-width: 100%;
     box-sizing: border-box;
 }
 
 .money-box {
     border-color: #00ff66;
     box-shadow: 8px 8px 0 rgba(0, 255, 102, 0.3);
+    width: 100%;
+    padding: 15px;
+}
+
+.money-box-inner {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    gap: 20px;
+}
+
+.money-title-group {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.money-title-group .stat-icon {
+    margin: 0;
+    font-size: 2.2rem;
+}
+
+.money-box .money-title-group h4 {
+    margin: 0;
+}
+
+.money-values {
+    text-align: right;
+}
+
+.money-values .stat-value {
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+.money-values .stat-subtext {
+    margin: 0;
 }
 
 .stat-icon {
@@ -655,6 +704,9 @@ label,
     border: 4px solid #ffcc00;
     box-shadow: 8px 8px 0 rgba(255, 204, 0, 0.3);
     padding: 20px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .panel-title {
@@ -693,6 +745,8 @@ label,
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 8px;
 }
 
@@ -766,6 +820,9 @@ label,
     flex-grow: 1;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     box-shadow: 8px 8px 0 rgba(255, 0, 255, 0.3);
 }
 
@@ -782,13 +839,17 @@ label,
     display: flex;
     flex-direction: column;
     gap: 15px;
+    overflow-x: auto;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
     max-height: 400px;
     padding-right: 5px;
 }
 
 .services-wrapper::-webkit-scrollbar {
     width: 6px;
+    height: 6px;
 }
 
 .services-wrapper::-webkit-scrollbar-thumb {
@@ -857,5 +918,82 @@ label,
 
 .clickable-row:hover {
     background-color: rgba(255, 0, 255, 0.15) !important;
+}
+
+.dashboard-wrapper,
+.section-header,
+.save-btn,
+.delete-car-btn {
+    box-sizing: border-box;
+}
+
+.maintenance-name,
+.maintenance-details p {
+    word-break: break-word;
+}
+
+@media (max-width: 640px) {
+    .dashboard-wrapper {
+        padding: 12px;
+    }
+
+    .section-header {
+        padding: 14px;
+        margin-bottom: 18px;
+    }
+
+    .section-title {
+        font-size: 1.65rem;
+        word-break: break-word;
+    }
+
+    .car-profile,
+    .next-maintenance-panel,
+    .history-list {
+        padding: 14px;
+    }
+
+    .two-fields {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .image-container {
+        height: 200px;
+    }
+
+    .brutalist-input,
+    .file-input {
+        font-size: 16px;
+    }
+
+    .brutalist-table th,
+    .brutalist-table td {
+        padding: 8px 6px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 560px) {
+    .money-box-inner {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+    }
+
+    .money-title-group {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .money-values {
+        text-align: center;
+    }
+
+    .money-values .stat-value {
+        font-size: 1.55rem;
+    }
 }
 </style>

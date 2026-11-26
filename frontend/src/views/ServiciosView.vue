@@ -89,7 +89,7 @@ const onServiceUpdated = async (updatedSrv) => {
     selectedService.value = updatedSrv
 }
 
-const onServiceDeleted = async (deletedId) => {
+const onServiceDeleted = async () => {
     await fetchHistorial()
     showDetailsModal.value = false
     selectedService.value = null
@@ -160,6 +160,7 @@ const historialFiltrado = computed(() => {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
+    box-sizing: border-box;
 }
 
 .section-header {
@@ -170,6 +171,9 @@ const historialFiltrado = computed(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-sizing: border-box;
 }
 
 .section-title {
@@ -288,7 +292,7 @@ const historialFiltrado = computed(() => {
 
 .services-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 25px;
 }
 
@@ -299,6 +303,8 @@ const historialFiltrado = computed(() => {
     display: flex;
     flex-direction: column;
     gap: 15px;
+    min-width: 0;
+    box-sizing: border-box;
     transition: transform 0.2s;
     cursor: pointer;
 }
@@ -312,6 +318,8 @@ const historialFiltrado = computed(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     border-bottom: 1px dashed #555;
     padding-bottom: 10px;
 }
@@ -374,4 +382,78 @@ const historialFiltrado = computed(() => {
     font-size: 1.2rem;
 }
 .empty-state i { font-size: 3rem; margin-bottom: 15px; color: #555; }
+
+.action-bar,
+.add-btn,
+.clear-date-btn {
+    box-sizing: border-box;
+}
+
+.vehicle-title,
+.notes {
+    word-break: break-word;
+}
+
+@media (max-width: 640px) {
+    .dashboard-wrapper {
+        padding: 12px;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+    }
+
+    .section-title {
+        font-size: 1.75rem;
+        word-break: break-word;
+    }
+
+    .add-btn {
+        width: 100%;
+        font-size: 1.25rem;
+    }
+
+    .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 14px;
+        margin-bottom: 20px;
+    }
+
+    .search-bar {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .date-filter-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .date-input-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .brutalist-input {
+        font-size: 16px;
+    }
+
+    .date-input {
+        font-size: 16px !important;
+    }
+
+    .clear-date-btn {
+        width: 100%;
+        min-height: 44px;
+    }
+}
 </style>

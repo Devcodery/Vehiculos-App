@@ -190,6 +190,7 @@ const abrirModalEdicion = (producto) => {
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
+  box-sizing: border-box;
 }
 
 
@@ -201,6 +202,9 @@ const abrirModalEdicion = (producto) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  box-sizing: border-box;
 }
 
 .section-title {
@@ -264,6 +268,7 @@ const abrirModalEdicion = (producto) => {
   border: 3px solid #00e5ff;
   font-family: 'Orbitron', sans-serif;
   font-size: 1.1rem;
+  box-sizing: border-box;
   outline: none;
 }
 .brutalist-input:focus { background: #111; border-color: #ffcc00; }
@@ -277,7 +282,7 @@ const abrirModalEdicion = (producto) => {
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 25px;
 }
 
@@ -288,6 +293,8 @@ const abrirModalEdicion = (producto) => {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  min-width: 0;
+  box-sizing: border-box;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .product-card:hover {
@@ -300,6 +307,8 @@ const abrirModalEdicion = (producto) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .category-badge {
@@ -411,4 +420,55 @@ const abrirModalEdicion = (producto) => {
   font-size: 1.2rem;
 }
 .empty-state i { font-size: 3rem; margin-bottom: 15px; color: #555; }
+
+.filters-bar,
+.add-btn,
+.edit-btn {
+  box-sizing: border-box;
+}
+
+.product-name,
+.product-ref {
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .dashboard-wrapper {
+    padding: 12px;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .section-title {
+    font-size: 1.75rem;
+    word-break: break-word;
+  }
+
+  .add-btn {
+    width: 100%;
+    font-size: 1.25rem;
+  }
+
+  .filters-bar {
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+
+  .input-group,
+  .select-group {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .brutalist-input {
+    font-size: 16px;
+  }
+}
 </style>

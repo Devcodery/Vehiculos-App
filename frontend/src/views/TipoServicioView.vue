@@ -86,6 +86,7 @@ onMounted(() => {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
+    box-sizing: border-box;
 }
 
 .section-header {
@@ -96,6 +97,9 @@ onMounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-sizing: border-box;
 }
 
 .section-title {
@@ -124,7 +128,7 @@ onMounted(() => {
 
 .services-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 25px;
 }
 
@@ -135,6 +139,8 @@ onMounted(() => {
     display: flex;
     flex-direction: column;
     gap: 15px;
+    min-width: 0;
+    box-sizing: border-box;
     transition: transform 0.2s;
 }
 
@@ -202,5 +208,44 @@ onMounted(() => {
     border: 3px dashed #ff00ff;
     color: #aaa;
     font-family: 'Orbitron', sans-serif;
+}
+
+.add-btn,
+.edit-btn {
+    box-sizing: border-box;
+}
+
+.type-title,
+.type-desc {
+    word-break: break-word;
+}
+
+@media (max-width: 640px) {
+    .dashboard-wrapper {
+        padding: 12px;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+    }
+
+    .section-title {
+        font-size: 1.75rem;
+        word-break: break-word;
+    }
+
+    .add-btn {
+        width: 100%;
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .type-details {
+        flex-direction: column;
+        gap: 10px;
+    }
 }
 </style>

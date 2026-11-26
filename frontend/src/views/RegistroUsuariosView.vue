@@ -114,6 +114,7 @@ const registrarUsuario = async () => {
   gap: 25px;
   border: 4px solid #fff;
   box-shadow: 8px 8px 0px #00e5ff;
+  box-sizing: border-box;
 }
 
 .input-group {
@@ -136,6 +137,8 @@ const registrarUsuario = async () => {
   padding: 12px 15px;
   font-family: 'Orbitron', sans-serif;
   font-size: 1.1rem;
+  width: 100%;
+  box-sizing: border-box;
   outline: none;
   transition: border-color 0.2s;
 }
@@ -187,5 +190,42 @@ const registrarUsuario = async () => {
 .error {
   background: #ff3333;
   color: #fff;
+}
+
+.dashboard-wrapper,
+.section-header,
+.submit-btn {
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  .dashboard-wrapper {
+    padding: 12px;
+  }
+
+  .section-header {
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 1.75rem;
+    word-break: break-word;
+  }
+
+  .brutalist-form {
+    padding: 18px 14px;
+    gap: 16px;
+  }
+
+  .brutalist-input {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .submit-btn {
+    font-size: 1.45rem;
+  }
 }
 </style>

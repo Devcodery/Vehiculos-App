@@ -229,6 +229,15 @@ const actualizarPassword = async () => {
     .two-columns {
         grid-template-columns: 1fr;
     }
+
+    .brutalist-form {
+        height: auto;
+        box-sizing: border-box;
+    }
+}
+
+.form-container {
+    min-width: 0;
 }
 
 .brutalist-form {
@@ -240,6 +249,7 @@ const actualizarPassword = async () => {
     border: 4px solid #fff;
     box-shadow: 8px 8px 0px #fff;
     height: 100%;
+    box-sizing: border-box;
 }
 
 .danger-zone {
@@ -280,6 +290,8 @@ const actualizarPassword = async () => {
     padding: 12px 15px;
     font-family: 'Orbitron', sans-serif;
     font-size: 1.1rem;
+    width: 100%;
+    box-sizing: border-box;
     outline: none;
     transition: border-color 0.2s;
 }
@@ -394,5 +406,44 @@ const actualizarPassword = async () => {
 .icon-fade-leave-to {
     opacity: 0;
     transform: rotate(-180deg) scale(0.5);
+}
+
+.dashboard-wrapper,
+.section-header,
+.submit-btn {
+    box-sizing: border-box;
+}
+
+.role-badge {
+    word-break: break-word;
+}
+
+@media (max-width: 640px) {
+    .dashboard-wrapper {
+        padding: 12px;
+    }
+
+    .section-header {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px;
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        font-size: 1.75rem;
+        word-break: break-word;
+    }
+
+    .brutalist-form {
+        padding: 18px 14px;
+        gap: 16px;
+    }
+
+    .brutalist-input {
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 16px;
+    }
 }
 </style>

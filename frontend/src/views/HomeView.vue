@@ -241,10 +241,6 @@ const openServiceTypeModal = () => {
 const openServiceModal = () => {
   showServiceModal.value = true
 }
-
-const verDetallesVehiculo = (matricula) => {
-  router.push({ name: 'VehiculoDetalle', params: { id: matricula } })
-}
 </script>
 
 <style scoped>
@@ -472,5 +468,96 @@ const verDetallesVehiculo = (matricula) => {
 .btn-update-km:hover {
   transform: translate(-2px, -2px);
   box-shadow: 5px 5px 0 #000;
+}
+
+.dashboard-wrapper,
+.car-card,
+.tile-btn {
+  box-sizing: border-box;
+}
+
+.column {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .dashboard-wrapper {
+    padding: 12px;
+  }
+
+  .welcome-banner {
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+
+  .welcome-banner h2 {
+    font-size: 1.25rem;
+    word-break: break-word;
+  }
+
+  .two-columns {
+    gap: 24px;
+  }
+
+  .column-title {
+    font-size: 1.8rem;
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .tile-btn {
+    padding: 16px 10px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .tile-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+  }
+
+  .tile-title {
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+    overflow-wrap: break-word;
+  }
+
+  .tile-desc {
+    font-size: 0.78rem;
+    overflow-wrap: break-word;
+  }
+}
+
+@media (max-width: 480px) {
+  .car-card {
+    padding: 14px;
+  }
+
+  .car-info h4 {
+    font-size: 1.15rem;
+    word-break: break-word;
+  }
+
+  .km-number {
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+  }
+
+  .btn-update-km {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 340px) {
+  .action-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
